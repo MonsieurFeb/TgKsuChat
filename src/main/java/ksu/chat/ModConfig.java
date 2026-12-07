@@ -180,6 +180,20 @@ public class ModConfig {
         return proxyHost;
     }
 
+    private boolean forwardJoinLeave = true;
+    private String joinFormat = "[+] %s зашёл на сервер";
+    private String leaveFormat = "[-] %s вышел с сервера";
+    private boolean forwardDeaths = true;
+    private String deathFormat = "[Смерть] %s";
+    private String serverStartMessage = "Сервер запущен!";
+
+    public boolean isForwardJoinLeave() { return forwardJoinLeave; }
+    public String getJoinFormat() { return joinFormat; }
+    public String getLeaveFormat() { return leaveFormat; }
+    public boolean isForwardDeaths() { return forwardDeaths; }
+    public String getDeathFormat() { return deathFormat; }
+    public String getServerStartMessage() { return serverStartMessage; }
+
     public int getProxyPort() {
         return proxyPort;
     }

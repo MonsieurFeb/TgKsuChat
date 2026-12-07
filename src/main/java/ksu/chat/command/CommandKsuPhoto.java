@@ -62,7 +62,7 @@ public final class CommandKsuPhoto {
             NetworkHandler.sendTo(player, new PhotoPacket(id, i, total, chunk));
         }
 
-        player.sendSystemMessage(Component.literal("Открываю фото..."));
+        player.sendSystemMessage(Component.literal("Открываю фото... (для просмотра нужен мод KsuChat)"));
         return 1;
     }
 }

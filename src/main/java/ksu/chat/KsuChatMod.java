@@ -67,6 +67,7 @@ public class KsuChatMod {
         telegramBot = new TelegramBot(config);
         telegramBot.setServer(server);
         telegramBot.start();
+        telegramBot.sendMessage(config.getServerStartMessage());
     }
 
     @SubscribeEvent

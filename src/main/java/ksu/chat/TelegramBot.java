@@ -239,9 +239,9 @@ public class TelegramBot {
                 case "/kick":
                     handleKick(userId, senderName, parts);
                     break;
-                case "/zwl":
-                    handleZwlWhitelist(userId, senderName, parts);
-                    break;
+//                case "/zwl":
+//                    handleZwlWhitelist(userId, senderName, parts);
+//                    break;
                 case "/myid":
                     handleMyId(userId, senderName);
                     break;
@@ -347,43 +347,43 @@ public class TelegramBot {
         });
     }
 
-    private void handleZwlWhitelist(long userId, String username, String[] parts) {
-        if (!config.isAdmin(userId)) {
-            sendMessage("Доступ запрещён. Только для админов.");
-            return;
-        }
-        if (parts.length < 3) {
-            sendMessage("Использование: /zwl add <ник> ИЛИ /zwl remove <ник>");
-            return;
-        }
-        final String action = parts[1].toLowerCase();
-        final String target = parts[2];
-        final String admin = username;
-        final MinecraftServer srv = server;
-        if (srv == null) {
-            sendMessage("Сервер не запущен.");
-            return;
-        }
-        srv.execute(() -> {
-            try {
-                UserWhiteList whitelist = srv.getPlayerList().getWhiteList();
-                if ("add".equals(action)) {
-                    whitelist.add(new UserWhiteListEntry(resolveProfile(srv, target)));
-                    srv.getPlayerList().reloadWhiteList();
-                    sendMessage("Игрок " + target + " добавлен в вайтлист @" + admin);
-                } else if ("remove".equals(action)) {
-                    whitelist.remove(resolveProfile(srv, target));
-                    srv.getPlayerList().reloadWhiteList();
-                    sendMessage("Игрок " + target + " удалён из вайтлиста @" + admin);
-                } else {
-                    sendMessage("Использование: /zwl add <ник> ИЛИ /zwl remove <ник>");
-                }
-            } catch (Exception e) {
-                LOGGER.error("[KsuChat] Ошибка вайтлиста", e);
-                sendMessage("Ошибка: " + e.getMessage());
-            }
-        });
-    }
+//    private void handleZwlWhitelist(long userId, String username, String[] parts) {
+//        if (!config.isAdmin(userId)) {
+//            sendMessage("Доступ запрещён. Только для админов.");
+//            return;
+//        }
+//        if (parts.length < 3) {
+//            sendMessage("Использование: /zwl add <ник> ИЛИ /zwl remove <ник>");
+//            return;
+//        }
+//        final String action = parts[1].toLowerCase();
+//        final String target = parts[2];
+//        final String admin = username;
+//        final MinecraftServer srv = server;
+//        if (srv == null) {
+//            sendMessage("Сервер не запущен.");
+//            return;
+//        }
+//        srv.execute(() -> {
+//            try {
+//                UserWhiteList whitelist = srv.getPlayerList().getWhiteList();
+//                if ("add".equals(action)) {
+//                    whitelist.add(new UserWhiteListEntry(resolveProfile(srv, target)));
+//                    srv.getPlayerList().reloadWhiteList();
+//                    sendMessage("Игрок " + target + " добавлен в вайтлист @" + admin);
+//                } else if ("remove".equals(action)) {
+//                    whitelist.remove(resolveProfile(srv, target));
+//                    srv.getPlayerList().reloadWhiteList();
+//                    sendMessage("Игрок " + target + " удалён из вайтлиста @" + admin);
+//                } else {
+//                    sendMessage("Использование: /zwl add <ник> ИЛИ /zwl remove <ник>");
+//                }
+//            } catch (Exception e) {
+//                LOGGER.error("[KsuChat] Ошибка вайтлиста", e);
+//                sendMessage("Ошибка: " + e.getMessage());
+//            }
+//        });
+//    }
 
     private static GameProfile resolveProfile(MinecraftServer srv, String name) {
         ServerPlayer online = srv.getPlayerList().getPlayerByName(name);
@@ -410,7 +410,8 @@ public class TelegramBot {
                 + "/myid - Показать ваш Telegram ID (для настройки)\n"
                 + "/players - Список игроков онлайн\n"
                 + "/kick [ник] - Кикнуть игрока (админ)\n"
-                + "/zwl [add/remove] [ник] - Добавить или удалить из вайтлиста (админ)\n");
+//                + "/zwl [add/remove] [ник] - Добавить или удалить из вайтлиста (админ)\n"
+                );
     }
 
     // ------------------------------------------------------------------
