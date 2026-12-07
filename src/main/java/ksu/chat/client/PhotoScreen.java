@@ -1,8 +1,9 @@
 package ksu.chat.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -14,9 +15,13 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.concurrent.atomic.AtomicInteger;
 
+/** Полноэкранный просмотр фотографии, полученной из Telegram. */
 public class PhotoScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final AtomicInteger TEXTURE_SEQ = new AtomicInteger(0);
+
     private final byte[] imageData;
     private DynamicTexture dynamicTexture;
     private ResourceLocation textureLocation;
@@ -25,7 +30,7 @@ public class PhotoScreen extends Screen {
     private boolean loaded = false;
 
     public static void open(byte[] data) {
-        net.minecraft.client.Minecraft.getInstance().setScreen(new PhotoScreen(data));
+        Minecraft.getInstance().setScreen(new PhotoScreen(data));
     }
 
     public PhotoScreen(byte[] imageData) {
@@ -47,38 +52,28 @@ public class PhotoScreen extends Screen {
                 return;
             }
 
-            int w = bimg.getWidth();
-            int h = bimg.getHeight();
-
             ByteArrayOutputStream pngOut = new ByteArrayOutputStream();
             ImageIO.write(bimg, "png", pngOut);
-            byte[] pngBytes = pngOut.toByteArray();
-            NativeImage nativeImage = NativeImage.read(new ByteArrayInputStream(pngBytes));
-
+            NativeImage nativeImage = NativeImage.read(new ByteArrayInputStream(pngOut.toByteArray()));
             imageWidth = nativeImage.getWidth();
             imageHeight = nativeImage.getHeight();
 
             if (textureLocation != null) {
-                net.minecraft.client.Minecraft.getInstance().getTextureManager().release(textureLocation);
+                Minecraft.getInstance().getTextureManager().release(textureLocation);
             }
             dynamicTexture = new DynamicTexture(nativeImage);
-            textureLocation = ResourceLocation.fromNamespaceAndPath("ksuchat", "photo");
-            net.minecraft.client.Minecraft.getInstance().getTextureManager().register(textureLocation, dynamicTexture);
-
+            textureLocation = ResourceLocation.fromNamespaceAndPath("ksuchat", "photo_" + TEXTURE_SEQ.getAndIncrement());
+            Minecraft.getInstance().getTextureManager().register(textureLocation, dynamicTexture);
             loaded = true;
-            LOGGER.info("[KsuChat] Фото загружено: {}x{} (источник {}x{})", imageWidth, imageHeight, w, h);
+            LOGGER.info("[KsuChat] Фото загружено: {}x{}", imageWidth, imageHeight);
         } catch (Exception e) {
             LOGGER.warn("[KsuChat] Ошибка загрузки фото: {}", e.getMessage(), e);
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.fill(0, 0, this.width, this.height, 0xFF000000);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, this.width, this.height, 0xFF000000);
 
         if (loaded && dynamicTexture != null) {
             int maxW = (int) (this.width * 0.9);
@@ -89,22 +84,31 @@ public class PhotoScreen extends Screen {
             int x = (this.width - drawW) / 2;
             int y = (this.height - drawH) / 2;
 
-            com.mojang.blaze3d.vertex.PoseStack poseStack = guiGraphics.pose();
-            poseStack.pushPose();
-            poseStack.translate(x, y, 0);
-            poseStack.scale(scale, scale, 1);
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y, 0);
+            graphics.pose().scale(scale, scale, 1);
             RenderSystem.enableBlend();
-            guiGraphics.blit(textureLocation, 0, 0, 0, 0, imageWidth, imageHeight, imageWidth, imageHeight);
-            poseStack.popPose();
+            graphics.blit(textureLocation, 0, 0, 0, 0, imageWidth, imageHeight, imageWidth, imageHeight);
+            graphics.pose().popPose();
         } else {
-            guiGraphics.drawCenteredString(this.font, "Загрузка...", this.width / 2, this.height / 2, 0xFFFFFF);
+            graphics.drawCenteredString(this.font, "Загрузка...", this.width / 2, this.height / 2, 0xFFFFFF);
         }
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean shouldCloseOnEsc() {
         return true;
+    }
+
+    @Override
+    public void onClose() {
+        if (textureLocation != null) {
+            Minecraft.getInstance().getTextureManager().release(textureLocation);
+            textureLocation = null;
+        }
+        dynamicTexture = null;
+        super.onClose();
     }
 }

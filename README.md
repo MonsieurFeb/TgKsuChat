@@ -1,4 +1,4 @@
-# TgKsuChat
+# KsuChat для Minecraft 1.20.1 (Forge 47.4.13)
 
 <p align="center">
   <img src="icon.jpg" width="300" alt="icon.jpg">
@@ -49,6 +49,27 @@ proxyPort = 1080
 2. Добавьте бота в нужный Telegram-чат.
 3. Узнайте ID чата (например, через `@getmyid_bot` или `@RawDataBot`) и укажите его в `chatId`.
 4. Перезапустите сервер.
+
+## Команды
+
+Команды вводятся в Telegram-чате, к которому подключён бот:
+
+| Команда | Описание |
+| --- | --- |
+| `/players` | Показать список игроков онлайн. |
+| `/kick <игрок>` | Кикнуть игрока (только для `telegramAdmins`). |
+| `/myid` | Показать свой Telegram ID — его нужно добавить в `telegramAdmins`. |
+| `/start`, `/help` | Показать справку по командам. |
+
+## Сборка
+
+Требуются **JDK 21** и Gradle 8.9. В проекте есть Gradle Wrapper:
+
+```bash
+./gradlew build
+```
+
+Готовый мод появится в `build/libs/ksuchat-x.jar`.
 
 ## Благодарности
 
